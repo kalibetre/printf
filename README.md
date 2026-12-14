@@ -72,3 +72,8 @@ _printf("x is %d\n", x);
 Kalkidan Betre (kalbetre-alx)
 
 Seblewengel Endale (seblewengell)
+
+## Team Contributions
+
+- Kalkidan Betre and Seblewengel Endale wrote the original function together; see the commit history for each author's changes.
+- 2026 update: the code was restructured around a single 1024-byte output buffer and now supports the `+`, space, `#`, `0` and `-` flags, field width, precision and the `l` and `h` length modifiers.

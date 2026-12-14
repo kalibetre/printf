@@ -1,44 +1,71 @@
 #ifndef MAIN_H
 #define MAIN_H
+
 #include <stdarg.h>
 #include <stddef.h>
-#include <stdlib.h>
+
+#define BUFF_SIZE 1024
 
 /**
- * struct FormatType - Struct op
- *
- * @c: The character
- * @print_func: The function associated
+ * struct buffer_s - output buffer written with a single write when full
+ * @data: characters waiting to be written
+ * @len: number of characters stored in data
+ * @total: number of characters printed so far
  */
-typedef struct FormatType
+typedef struct buffer_s
 {
-	char c;
-	char *(*print_func)(va_list);
-} Format;
+	char data[BUFF_SIZE];
+	int len;
+	int total;
+} buffer_t;
+
+/**
+ * struct spec_s - one parsed conversion specification
+ * @plus: the + flag is set
+ * @space: the space flag is set
+ * @hash: the # flag is set
+ * @zero: the 0 flag is set
+ * @minus: the - flag is set
+ * @width: minimum field width
+ * @prec: precision, or -1 when no precision is given
+ * @len: length modifier: 0, 'l' or 'h'
+ * @conv: conversion character
+ */
+typedef struct spec_s
+{
+	int plus;
+	int space;
+	int hash;
+	int zero;
+	int minus;
+	int width;
+	int prec;
+	int len;
+	char conv;
+} spec_t;
 
 int _printf(const char *format, ...);
-char *print_string(va_list args);
-char *print_char(va_list args);
-char *print_decimal(va_list args);
-char *print_percent(va_list args);
-char *print_binary(va_list args);
-char *print_octal(va_list args);
-char *print_u_dec(va_list args);
-char *print_hex_x(va_list args);
-char *print_hex_X(va_list args);
-char *print_S_hex(va_list args);
-char *print_p_hex(va_list args);
-char *print_r(va_list args);
-char *print_rot13(va_list args);
 
-char *(*get_print_func(char c))(va_list);
+void buf_putc(buffer_t *b, char c);
+void buf_puts(buffer_t *b, const char *s, int n);
+void buf_pad(buffer_t *b, char c, int n);
+void buf_flush(buffer_t *b);
 
-/* Format Handler */
-int handle_frmt(const char *frmt, char *buf, int *b_idx, int *len, va_list ls);
+int parse_spec(const char *fmt, va_list *ap, spec_t *sp);
+int convert(buffer_t *b, spec_t *sp, va_list *ap);
 
-/* Buffer Helpers */
-int get_buffer_index(char *buffer, int index);
-void write_buffer(char *buffer, int len, va_list list);
-int add_str_to_buffer(char *buffer, int *buf_idx, char *str);
+void print_char(buffer_t *b, spec_t *sp, va_list *ap);
+void print_str(buffer_t *b, spec_t *sp, va_list *ap);
+void print_int(buffer_t *b, spec_t *sp, va_list *ap);
+void print_uint(buffer_t *b, spec_t *sp, va_list *ap);
+void print_pointer(buffer_t *b, spec_t *sp, va_list *ap);
+void print_nonprint(buffer_t *b, spec_t *sp, va_list *ap);
+void print_rev(buffer_t *b, spec_t *sp, va_list *ap);
+void print_rot13(buffer_t *b, spec_t *sp, va_list *ap);
+
+int utoa_base(unsigned long n, unsigned int base, int upper, char *out);
+void put_number(buffer_t *b, spec_t *sp, const char *digits, int nd,
+		const char *prefix);
+int str_len(const char *s);
 
 #endif
